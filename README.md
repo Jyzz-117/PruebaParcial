@@ -1,8 +1,8 @@
 # HelpDeskPro - Sistema de Tickets de Soporte
 
-Sistema de gestión de tickets implementado con **Arquitectura Hexagonal (Ports & Adapters)** y **Patrón Dependency Injection**.
+Sistema de gestión de tickets implementado con Arquitectura Hexagonal (Ports & Adapters) y Patrón Dependency Injection.
 
-## 🏗️ Arquitectura
+## Arquitectura
 
 El proyecto sigue la Arquitectura Hexagonal, separando la lógica de negocio (dominio) de los detalles de implementación (infraestructura).
 
@@ -11,60 +11,48 @@ El proyecto sigue la Arquitectura Hexagonal, separando la lógica de negocio (do
 ```
 PruebaParcial/
 ├── domain/                          # Capa de Dominio (Core)
-│   ├── models/                      # Entidades del dominio
-│   │   └── ticket.py               # Modelo Ticket
-│   ├── ports/                       # Interfaces (Puertos)
-│   │   └── ticket_repository.py    # Interfaz del repositorio
-│   └── services/                    # Lógica de negocio
-│       └── ticket_service.py       # Servicio de tickets
-├── infrastructure/                  # Capa de Infraestructura (Adaptadores)
+│   ├── models/
+│   │   └── ticket.py
+│   ├── ports/
+│   │   └── ticket_repository.py
+│   └── services/
+│       └── ticket_service.py
+├── infrastructure/
 │   └── adapters/
-│       ├── database/                # Adaptadores de persistencia
+│       ├── database/
 │       │   └── in_memory_ticket_repository.py
-│       └── api/                     # Adaptadores de entrada (REST API)
-│           ├── schemas.py          # Schemas Pydantic
-│           ├── routes.py           # Rutas FastAPI
-│           └── dependencies.py     # Dependency Injection
-├── main.py                          # Punto de entrada
-└── requirements.txt                 # Dependencias
+│       │   └── postgresql_ticket_repository.py
+│       └── api/
+│           ├── schemas.py
+│           ├── routes.py
+│           └── dependencies.py
+├── frontend/
+│   └── src/
+│       ├── domain/
+│       ├── ports/
+│       ├── infrastructure/
+│       └── presentation/
+├── database/
+│   └── schema.sql
+├── main.py
+└── requirements.txt
 ```
 
-## 🔌 Puertos y Adaptadores
+## Ejecución del Proyecto
 
-### Puertos (Interfaces)
-- **TicketRepository**: Define el contrato para el almacenamiento de tickets
-- Las interfaces permiten cambiar la implementación sin modificar el dominio
-
-### Adaptadores
-- **InMemoryTicketRepository**: Implementación en memoria (fácil de cambiar por PostgreSQL/MongoDB)
-- **FastAPI Routes**: Adaptador de entrada REST
-
-## 💉 Dependency Injection
-
-El patrón DI se implementa en `infrastructure/adapters/api/dependencies.py`:
-- `get_ticket_repository()`: Factory para el repositorio
-- `get_ticket_service()`: Factory para el servicio (inyecta el repositorio)
-
-**Beneficios**:
-- Desacoplamiento entre capas
-- Facilidad para cambiar implementaciones
-- Testabilidad mejorada
-- Mantenibilidad del código
-
-## 🚀 Instalación
+### Backend
 
 1. Activar el entorno virtual:
 ```bash
 venv\Scripts\activate
 ```
 
-2. Instalar dependencias adicionales:
+2. Instalar dependencias (si no están instaladas):
 ```bash
-pip install uvicorn[standard]
+pip install -r requirements.txt
 ```
 
-## 🏃 Ejecución
-
+3. Ejecutar el servidor:
 ```bash
 python main.py
 ```
@@ -76,19 +64,38 @@ uvicorn main:app --reload
 
 La API estará disponible en: `http://localhost:8000`
 
-## 📚 Documentación API
+### Frontend
 
-Una vez iniciado el servidor, accede a:
-- **Swagger UI**: http://localhost:8000/docs
-- **ReDoc**: http://localhost:8000/redoc
+1. Navegar al directorio frontend:
+```bash
+cd frontend
+```
 
-## 🎯 Funcionalidades
+2. Instalar dependencias (si no están instaladas):
+```bash
+npm install
+```
+
+3. Ejecutar el servidor de desarrollo:
+```bash
+npm run dev
+```
+
+El frontend estará disponible en: `http://localhost:3000`
+
+## Documentación API
+
+Una vez iniciado el servidor backend, accede a:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+## Funcionalidades
 
 ### CRUD Completo
-- ✅ **Crear** tickets
-- ✅ **Leer** todos los tickets o uno específico
-- ✅ **Actualizar** tickets (estado, prioridad, descripción, técnico)
-- ✅ **Eliminar** tickets
+- Crear tickets
+- Leer todos los tickets o uno específico
+- Actualizar tickets (estado, prioridad, descripción, técnico)
+- Eliminar tickets
 
 ### Operaciones Adicionales
 - Asignar técnicos a tickets
@@ -96,7 +103,7 @@ Una vez iniciado el servidor, accede a:
 - Generar reportes por prioridad
 - Generar reportes por estado
 
-## 📋 Endpoints Principales
+## Endpoints Principales
 
 - `POST /api/tickets/` - Crear ticket
 - `GET /api/tickets/` - Listar todos los tickets
@@ -108,18 +115,18 @@ Una vez iniciado el servidor, accede a:
 - `GET /api/tickets/reportes/prioridad/{prioridad}` - Reporte por prioridad
 - `GET /api/tickets/reportes/estado/{estado}` - Reporte por estado
 
-## 🎨 Campos del Ticket
+## Campos del Ticket
 
-- **ID**: Identificador único (autogenerado)
-- **Usuario**: Nombre del usuario que reporta
-- **Descripción**: Descripción del problema
-- **Prioridad**: baja, media, alta, critica
-- **Estado**: abierto, en_proceso, resuelto, cerrado
-- **Técnico Asignado**: Nombre del técnico (opcional)
-- **Fecha Creación**: Timestamp automático
-- **Fecha Actualización**: Timestamp automático
+- ID: Identificador único (autogenerado)
+- Usuario: Nombre del usuario que reporta
+- Descripción: Descripción del problema
+- Prioridad: baja, media, alta, critica
+- Estado: abierto, en_proceso, resuelto, cerrado
+- Técnico Asignado: Nombre del técnico (opcional)
+- Fecha Creación: Timestamp automático
+- Fecha Actualización: Timestamp automático
 
-## 🧪 Validaciones
+## Validaciones
 
 - Usuario y descripción son obligatorios
 - No se puede asignar técnico a tickets cerrados
@@ -127,25 +134,12 @@ Una vez iniciado el servidor, accede a:
 - No se puede eliminar tickets en proceso
 - Validación de transición de estados
 
-## 📊 Flujo de Datos
+## Configuración de Base de Datos
 
-```
-Cliente HTTP
-    ↓
-FastAPI Routes (Adaptador de Entrada)
-    ↓
-TicketService (Lógica de Negocio)
-    ↓
-TicketRepository Interface (Puerto)
-    ↓
-InMemoryTicketRepository (Adaptador de Salida)
-```
+Por defecto, el sistema usa un repositorio en memoria. Para usar PostgreSQL:
 
-## 🔄 Cambiar Implementación de Base de Datos
-
-Para cambiar a PostgreSQL o MongoDB, solo necesitas:
-1. Crear un nuevo adaptador que implemente `TicketRepository`
-2. Modificar `get_ticket_repository()` en `dependencies.py`
-
-**El dominio NO necesita cambios** - ¡Eso es Arquitectura Hexagonal!
+1. Crear la base de datos en PostgreSQL
+2. Ejecutar el script `database/schema.sql`
+3. Configurar el archivo `.env` con las credenciales de PostgreSQL
+4. Establecer `USE_POSTGRESQL=true` en el archivo `.env`
 

@@ -8,20 +8,16 @@ from infrastructure.config.database_config import DatabaseConfig
 
 
 class PostgreSQLTicketRepository(TicketRepository):
-    """Adaptador de repositorio para PostgreSQL"""
-
     def __init__(self, db_config: DatabaseConfig):
-        """Inicializa el repositorio con configuración de base de datos"""
         self._config = db_config
         self._connection_pool = None
         self._initialize_pool()
 
     def _initialize_pool(self):
-        """Inicializa el pool de conexiones"""
         try:
             self._connection_pool = psycopg2.pool.SimpleConnectionPool(
-                1,  # min connections
-                10,  # max connections
+                1,
+                10,
                 host=self._config.host,
                 port=self._config.port,
                 database=self._config.database,
@@ -29,25 +25,22 @@ class PostgreSQLTicketRepository(TicketRepository):
                 password=self._config.password
             )
             if self._connection_pool:
-                print("✅ Pool de conexiones a PostgreSQL creado exitosamente")
+                print("Pool de conexiones a PostgreSQL creado exitosamente")
         except (Exception, psycopg2.Error) as error:
-            print(f"❌ Error al crear el pool de conexiones: {error}")
+            print(f"Error al crear el pool de conexiones: {error}")
             raise
 
     def _get_connection(self):
-        """Obtiene una conexión del pool"""
         if self._connection_pool:
             return self._connection_pool.getconn()
         else:
             raise Exception("Pool de conexiones no inicializado")
 
     def _return_connection(self, connection):
-        """Devuelve una conexión al pool"""
         if self._connection_pool:
             self._connection_pool.putconn(connection)
 
     def _row_to_ticket(self, row: dict) -> Ticket:
-        """Convierte una fila de la BD a un objeto Ticket"""
         return Ticket(
             id=row['id'],
             usuario=row['usuario'],
@@ -60,7 +53,6 @@ class PostgreSQLTicketRepository(TicketRepository):
         )
 
     def crear(self, ticket: Ticket) -> Ticket:
-        """Crea un nuevo ticket en la base de datos"""
         connection = None
         try:
             connection = self._get_connection()
@@ -96,7 +88,6 @@ class PostgreSQLTicketRepository(TicketRepository):
                 self._return_connection(connection)
 
     def obtener_por_id(self, ticket_id: int) -> Optional[Ticket]:
-        """Obtiene un ticket por su ID"""
         connection = None
         try:
             connection = self._get_connection()
@@ -123,7 +114,6 @@ class PostgreSQLTicketRepository(TicketRepository):
                 self._return_connection(connection)
 
     def obtener_todos(self) -> List[Ticket]:
-        """Obtiene todos los tickets"""
         connection = None
         try:
             connection = self._get_connection()
@@ -148,7 +138,6 @@ class PostgreSQLTicketRepository(TicketRepository):
                 self._return_connection(connection)
 
     def actualizar(self, ticket: Ticket) -> Ticket:
-        """Actualiza un ticket existente"""
         connection = None
         try:
             connection = self._get_connection()
@@ -189,7 +178,6 @@ class PostgreSQLTicketRepository(TicketRepository):
                 self._return_connection(connection)
 
     def eliminar(self, ticket_id: int) -> bool:
-        """Elimina un ticket"""
         connection = None
         try:
             connection = self._get_connection()
@@ -212,7 +200,6 @@ class PostgreSQLTicketRepository(TicketRepository):
                 self._return_connection(connection)
 
     def filtrar_por_prioridad(self, prioridad: Priority) -> List[Ticket]:
-        """Filtra tickets por prioridad"""
         connection = None
         try:
             connection = self._get_connection()
@@ -238,7 +225,6 @@ class PostgreSQLTicketRepository(TicketRepository):
                 self._return_connection(connection)
 
     def filtrar_por_estado(self, estado: Status) -> List[Ticket]:
-        """Filtra tickets por estado"""
         connection = None
         try:
             connection = self._get_connection()
@@ -264,7 +250,6 @@ class PostgreSQLTicketRepository(TicketRepository):
                 self._return_connection(connection)
 
     def filtrar_por_tecnico(self, tecnico: str) -> List[Ticket]:
-        """Filtra tickets por técnico asignado"""
         connection = None
         try:
             connection = self._get_connection()
@@ -290,7 +275,6 @@ class PostgreSQLTicketRepository(TicketRepository):
                 self._return_connection(connection)
 
     def close(self):
-        """Cierra el pool de conexiones"""
         if self._connection_pool:
             self._connection_pool.closeall()
             print("Pool de conexiones cerrado")
